@@ -12,6 +12,12 @@ import { breadcrumbJsonLd, mediaImageUrl, pageMetadata } from "@/lib/seo";
 
 export const revalidate = 60;
 
+// Empty on purpose: nothing is prerendered at build, so builds make no database calls. Each series is rendered on its
+// first visit and then cached for `revalidate` seconds.
+export async function generateStaticParams() {
+  return [];
+}
+
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const series = await getSeriesBySlug(slug);

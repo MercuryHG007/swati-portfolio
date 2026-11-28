@@ -78,3 +78,16 @@ Rules for every guide:
   (Vercel) for production. Never commit them, and never paste them into chat or issues.
 - Values that begin with `NEXT_PUBLIC_` are copied into the browser build, so they are public.
   Changing one needs a redeploy.
+
+## Cache warm-up after deploys
+
+Artwork, series and exhibition pages are cached after their first visit, so the first visitor after each deploy
+waits for a render. [warm-cache.yml](../../.github/workflows/warm-cache.yml) runs after each production deployment and
+requests every URL in the sitemap once, using [warm-cache.mjs](../../scripts/warm-cache.mjs).
+
+- The workflow starts when Vercel reports a successful production deployment to GitHub. If your deployments don't
+  show up as GitHub deployments, run it by hand from Actions → Warm cache → Run workflow.
+- Set the `SITE_URL` repository variable only if the production host changes. It defaults to
+  `https://www.artistswatigarg.com`.
+- A red run means at least one page did not return 200. The log lists each URL and its status.
+

@@ -10,6 +10,7 @@ const mocks = vi.hoisted(() => {
     Subject: model(),
     breakerOpen: vi.fn(() => false),
     noPublishedArtworks: vi.fn(async () => false),
+    connect: vi.fn(async () => ({})),
   };
 });
 
@@ -26,6 +27,10 @@ vi.mock("@/lib/resilient-read", () => ({
   databaseHasNoPublishedArtworks: mocks.noPublishedArtworks,
 }));
 
+vi.mock("@/lib/mongodb", () => ({
+  connectToDatabase: mocks.connect,
+}));
+
 import { matchSlugRoute, resolveSlugRoute } from "./slug-routing";
 
 // findOne(...).select(...).lean() resolves to the historical record, or null.
@@ -37,6 +42,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   mocks.breakerOpen.mockReturnValue(false);
   mocks.noPublishedArtworks.mockResolvedValue(false);
+  mocks.connect.mockResolvedValue({});
   for (const name of ["Artwork", "Series", "Exhibition", "Medium", "Subject"] as const) {
     mocks[name].exists.mockResolvedValue(null);
     mocks[name].findOne.mockReturnValue(historyLookup(null));
@@ -110,6 +116,21 @@ describe("resolveSlugRoute", () => {
     const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
     mocks.Artwork.exists.mockRejectedValue(new Error("buffering timed out"));
     expect(await resolveSlugRoute("/artwork/lotus-3")).toBeNull();
+    consoleError.mockRestore();
+  });
+
+  it("connects to the database before the first lookup", async () => {
+    mocks.Artwork.exists.mockResolvedValue({ _id: "1" });
+    await resolveSlugRoute("/artwork/lotus-3");
+    expect(mocks.connect).toHaveBeenCalledTimes(1);
+    expect(mocks.connect.mock.invocationCallOrder[0]).toBeLessThan(mocks.Artwork.exists.mock.invocationCallOrder[0]);
+  });
+
+  it("serves the page without a lookup when the connection cannot be opened", async () => {
+    const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
+    mocks.connect.mockRejectedValue(new Error("connect ECONNREFUSED"));
+    expect(await resolveSlugRoute("/artwork/does-not-exist")).toBeNull();
+    expect(mocks.Artwork.exists).not.toHaveBeenCalled();
     consoleError.mockRestore();
   });
 

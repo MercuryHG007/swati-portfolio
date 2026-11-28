@@ -30,6 +30,12 @@ const AVAILABILITY_TEXT: Record<AvailabilityStatus, string> = {
 
 export const revalidate = 60;
 
+// Empty on purpose: nothing is prerendered at build, so builds make no database calls. Each artwork is rendered on its
+// first visit and then cached for `revalidate` seconds.
+export async function generateStaticParams() {
+  return [];
+}
+
 export async function generateMetadata({
   params,
 }: {

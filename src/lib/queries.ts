@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { unstable_cache } from "next/cache";
 import type { Types } from "mongoose";
 import { connectToDatabase } from "@/lib/mongodb";
@@ -344,7 +345,8 @@ export const getPublishedSeries = resilient("getPublishedSeries", getPublishedSe
 export const getFeaturedSeries = resilient("getFeaturedSeries", getFeaturedSeriesLive);
 export const getSeriesSettings = resilient("getSeriesSettings", getSeriesSettingsLive);
 export const getHomeSettings = resilient("getHomeSettings", getHomeSettingsLive);
-export const getSeriesBySlug = resilient("getSeriesBySlug", getSeriesBySlugLive);
+// Detail getters used by both generateMetadata and the page are wrapped in React's cache, so each request runs them once.
+export const getSeriesBySlug = cache(resilient("getSeriesBySlug", getSeriesBySlugLive));
 export const getMediums = resilient("getMediums", getMediumsLive);
 export const getMediumBySlug = resilient("getMediumBySlug", getMediumBySlugLive);
 export const getSubjects = resilient("getSubjects", getSubjectsLive);
@@ -354,9 +356,9 @@ export const getSubjectBySlug = resilient("getSubjectBySlug", getSubjectBySlugLi
 export const getFeaturedArtworks = resilient("getFeaturedArtworks", getFeaturedArtworksLive);
 export const getStandaloneArtworks = resilient("getStandaloneArtworks", getStandaloneArtworksLive);
 export const getArtworksBySeriesId = resilient("getArtworksBySeriesId", getArtworksBySeriesIdLive);
-export const getArtworkBySlug = resilient("getArtworkBySlug", getArtworkBySlugLive);
+export const getArtworkBySlug = cache(resilient("getArtworkBySlug", getArtworkBySlugLive));
 export const getPublishedExhibitions = resilient("getPublishedExhibitions", getPublishedExhibitionsLive);
-export const getExhibitionBySlug = resilient("getExhibitionBySlug", getExhibitionBySlugLive);
+export const getExhibitionBySlug = cache(resilient("getExhibitionBySlug", getExhibitionBySlugLive));
 export const getExhibitionsForArtwork = resilient("getExhibitionsForArtwork", getExhibitionsForArtworkLive);
 export const getAbout = resilient("getAbout", getAboutLive);
 

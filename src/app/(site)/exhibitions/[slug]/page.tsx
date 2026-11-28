@@ -14,6 +14,12 @@ import { breadcrumbJsonLd, exhibitionJsonLd, mediaImageUrl, pageMetadata } from 
 
 export const revalidate = 60;
 
+// Empty on purpose: nothing is prerendered at build, so builds make no database calls. Each exhibition is rendered on
+// its first visit and then cached for `revalidate` seconds.
+export async function generateStaticParams() {
+  return [];
+}
+
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const exhibition = await getExhibitionBySlug(slug);
