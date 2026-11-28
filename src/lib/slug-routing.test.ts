@@ -107,6 +107,11 @@ describe("resolveSlugRoute", () => {
     });
   });
 
+  it("reports an unknown medium or subject as gone", async () => {
+    expect(await resolveSlugRoute("/portfolio/medium/nope")).toEqual({ kind: "gone" });
+    expect(await resolveSlugRoute("/portfolio/subject/nope")).toEqual({ kind: "gone" });
+  });
+
   it("serves the page when the database has no published artworks at all (treated as wiped)", async () => {
     mocks.noPublishedArtworks.mockResolvedValue(true);
     expect(await resolveSlugRoute("/artwork/does-not-exist")).toBeNull();

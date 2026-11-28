@@ -9,6 +9,7 @@ Each guide lists the accounts to create, the values to copy, and where each valu
 | [Image storage (R2)](./media-storage.md) | Image buckets, the public media domain, upload CORS, and the health canary. **Required** |
 | [Resend](./resend.md) | Contact-form email notifications. Optional |
 | [Google Analytics 4](./ga4.md) | Website tracking, the admin analytics page, and the contact-form lead source. Optional |
+| [Meta Pixel](./meta-pixel.md) | Meta Pixel for artwork views and enquiries, loaded only after consent. Optional |
 | [Gemini](./gemini.md) | The AI artwork assistant on the admin artwork form. Optional |
 | [Cloudflare Turnstile](./turnstile.md) | Captcha on the contact form. Optional, but enable it in production |
 | [Disaster recovery](./disaster-recovery.md) | Content snapshot, change-detected nightly backups, contact-enquiry spool, media health monitoring, restore steps. Optional, recommended for production |

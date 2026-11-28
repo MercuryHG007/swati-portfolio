@@ -9,6 +9,8 @@ const leadSourceSchema = new Schema(
     utmCampaign: String,
     utmTerm: String,
     utmContent: String,
+    gclid: String,
+    fbclid: String,
     referrer: String,
     landingPage: String,
   },

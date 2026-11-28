@@ -21,14 +21,17 @@ export default function PrivacyPage() {
           pages lead to enquiries. Google Signals and ad personalisation are switched off. If you decline,
           analytics does not run and GA4 sets no cookies. Known automated browsers are excluded. Vercel Speed
           Insights records anonymous page performance measurements that are not linked to individual visitors.
+          If the site has the Meta Pixel enabled, it runs only after you accept, and it reports artwork views and
+          enquiries to Meta.
         </p>
       </section>
       <section className="flex flex-col gap-3">
         <h2 className="text-xl font-medium">Contact form</h2>
         <p className="text-muted">
           When you send a message, the name, email address and message you enter are stored so the artist can
-          reply. If you send it from an artwork page, the artwork is recorded with it. If you accepted analytics,
-          the page you came from and any campaign tags in the link are stored with it too. Messages are kept
+          reply. If you send it from an artwork page, the artwork is recorded with it. If you accepted cookies,
+          the page you came from, any campaign tags in the link, and any advertising click identifiers (gclid or
+          fbclid) are stored with it too. Messages are kept
           until they are deleted by the artist. Your email address is used only to reply to you. Cloudflare
           Turnstile checks the browser for bots before a message is sent. It does not read your message.
         </p>
@@ -36,8 +39,9 @@ export default function PrivacyPage() {
       <section className="flex flex-col gap-3">
         <h2 className="text-xl font-medium">Cookies and browser storage</h2>
         <p className="text-muted">
-          Google Analytics sets cookies such as <code>_ga</code> only if you accept. The campaign and referral
-          details are kept in your browser&apos;s local storage for 30 days, also only if you accept. Cloudflare
+          Google Analytics sets cookies such as <code>_ga</code> only if you accept. If enabled, the Meta Pixel
+          sets its own cookies, also only if you accept. The campaign, referral and click details are
+          kept in your browser&apos;s local storage for 30 days, also only if you accept. Cloudflare
           Turnstile may set a cookie during its check. Your choice is saved in local storage so the banner does
           not return on every visit. You can change it at any time.
         </p>

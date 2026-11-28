@@ -45,18 +45,22 @@ type PageMetadataInput = {
   image?: { url: string; alt: string };
 };
 
+// Pages without a work image use the site's default card, so every page gets a large preview when shared.
+const DEFAULT_SOCIAL_IMAGE = { path: "/og-default.png", alt: "Swati Garg, paintings" };
+
 export function pageMetadata({ title, description, path, image }: PageMetadataInput): Metadata {
-  const images = image ? [{ url: image.url, alt: image.alt }] : undefined;
+  const social = image ?? { url: absoluteUrl(DEFAULT_SOCIAL_IMAGE.path), alt: DEFAULT_SOCIAL_IMAGE.alt };
+  const images = [{ url: social.url, alt: social.alt }];
   return {
     title,
     description,
     alternates: { canonical: path },
     openGraph: { title, description, url: path, type: "website", images },
     twitter: {
-      card: images ? "summary_large_image" : "summary",
+      card: "summary_large_image",
       title,
       description,
-      images: images?.map((item) => item.url),
+      images: images.map((item) => item.url),
     },
   };
 }
@@ -119,8 +123,19 @@ export function artistJsonLd({ location, bio, photoPublicId, socials }: ArtistPr
   };
 }
 
-// Listing pages (portfolio, series, exhibitions) describe a collection of the artist's work.
-export function collectionJsonLd({ name, description, path }: { name: string; description: string; path: string }) {
+// Listing pages (portfolio, series, exhibitions) describe a collection of the artist's work. `items` lists the entries
+// on the page, so search engines can read the collection as a list.
+export function collectionJsonLd({
+  name,
+  description,
+  path,
+  items,
+}: {
+  name: string;
+  description: string;
+  path: string;
+  items?: { name: string; path: string }[];
+}) {
   return {
     "@context": "https://schema.org",
     "@type": "CollectionPage",
@@ -128,6 +143,48 @@ export function collectionJsonLd({ name, description, path }: { name: string; de
     description,
     url: absoluteUrl(path),
     isPartOf: { "@id": absoluteUrl("/#website") },
+    ...(items &&
+      items.length > 0 && {
+        mainEntity: {
+          "@type": "ItemList",
+          itemListElement: items.map((item, index) => ({
+            "@type": "ListItem",
+            position: index + 1,
+            name: item.name,
+            url: absoluteUrl(item.path),
+          })),
+        },
+      }),
+  };
+}
+
+// A series of works. Lists its paintings, so search engines connect each work to the series it belongs to.
+export function creativeWorkSeriesJsonLd({
+  title,
+  description,
+  slug,
+  image,
+  works,
+}: {
+  title: string;
+  description?: string;
+  slug: string;
+  image?: string;
+  works: { title: string; slug: string }[];
+}) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "CreativeWorkSeries",
+    name: title,
+    url: absoluteUrl(`/portfolio/series/${slug}`),
+    ...(description && { description }),
+    ...(image && { image }),
+    creator: artistReference(),
+    hasPart: works.map((work) => ({
+      "@type": "VisualArtwork",
+      name: work.title,
+      url: absoluteUrl(`/artwork/${work.slug}`),
+    })),
   };
 }
 
@@ -147,6 +204,7 @@ export function visualArtworkJsonLd(artwork: {
   availability?: AvailabilityStatus | null;
   imagePublicIds: string[];
   series?: { title: string; slug: string; linkable: boolean };
+  subjects?: string[];
 }) {
   const images = artwork.imagePublicIds
     .map((publicId) => mediaImageUrl(publicId))
@@ -160,6 +218,7 @@ export function visualArtworkJsonLd(artwork: {
     ...(images.length > 0 && { image: images }),
     ...(artwork.description && { description: artwork.description }),
     ...(artwork.mediumName && { artMedium: artwork.mediumName }),
+    ...(artwork.subjects && artwork.subjects.length > 0 && { keywords: artwork.subjects.join(", ") }),
     ...(artwork.year && { dateCreated: String(artwork.year) }),
     ...(artwork.size && { size: artwork.size }),
     ...(availability && {

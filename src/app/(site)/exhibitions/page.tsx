@@ -27,7 +27,7 @@ export default async function ExhibitionsPage() {
 
   return (
     <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-10 px-6 py-16">
-      <JsonLd data={collectionJsonLd({ name: "Exhibitions", description, path: "/exhibitions" })} />
+      <JsonLd data={collectionJsonLd({ name: "Exhibitions", description, path: "/exhibitions", items: exhibitions.map((e) => ({ name: e.title, path: `/exhibitions/${e.slug}` })) })} />
       <Breadcrumbs items={[{ label: "Exhibitions" }]} />
       <header className="flex flex-col gap-3">
         <h1 className="text-3xl font-medium text-foreground">Exhibitions</h1>

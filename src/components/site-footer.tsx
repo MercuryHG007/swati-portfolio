@@ -1,4 +1,5 @@
 import { CookieSettingsButton } from "@/components/analytics/cookie-consent";
+import { TrackTextLink } from "@/components/analytics/track-text-link";
 import { BrandLink } from "@/components/brand-link";
 import { FooterNav } from "@/components/footer-nav";
 import { MediaImage } from "@/components/media-image";
@@ -42,9 +43,15 @@ export async function SiteFooter() {
               </TextLink>
             ) : null}
             {instagram ? (
-              <TextLink href={instagram} variant="primary" className="w-fit">
+              <TrackTextLink
+                href={instagram}
+                variant="primary"
+                className="w-fit"
+                event="social_click"
+                params={{ channel: "instagram", location: "footer" }}
+              >
                 Instagram
-              </TextLink>
+              </TrackTextLink>
             ) : null}
           </section>
         </div>

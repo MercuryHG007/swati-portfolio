@@ -178,7 +178,7 @@ export async function getAnalyticsDashboard(config: Ga4Config, days: RangeDays):
   const pageViews = pages.map((row) => ({ path: row.dimensions[0] ?? "", views: row.metrics[0] ?? 0 }));
   const contactPageViews = pageViews.find((page) => page.path === "/contact")?.views ?? 0;
   const itemViews = eventCount(currentEventRows, "view_item");
-  const instagramClicks = eventCount(currentEventRows, "contact_click");
+  const instagramClicks = eventCount(currentEventRows, "contact_click") + eventCount(currentEventRows, "social_click");
 
   const trendByDay = new Map(
     trend.map((row): [string, { sessions: number; pageViews: number }] => [

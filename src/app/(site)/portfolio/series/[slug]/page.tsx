@@ -2,13 +2,14 @@ import { notFound, permanentRedirect } from "next/navigation";
 import type { Metadata } from "next";
 import { getSeriesBySlug, getArtworksBySeriesId, getPublishedSeries, findCurrentSeriesSlug } from "@/lib/queries";
 import { ArtworkCard } from "@/components/artwork-card";
+import { ShareMenu } from "@/components/share-menu";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { JsonLd } from "@/components/json-ld";
 import { PrevNextNav } from "@/components/prev-next-nav";
 import { getPrevNext } from "@/lib/prev-next";
 import { getYear } from "@/lib/format";
 import { toMetaDescription } from "@/lib/meta-description";
-import { breadcrumbJsonLd, mediaImageUrl, pageMetadata } from "@/lib/seo";
+import { absoluteUrl, breadcrumbJsonLd, creativeWorkSeriesJsonLd, mediaImageUrl, pageMetadata } from "@/lib/seo";
 
 export const revalidate = 60;
 
@@ -52,6 +53,15 @@ export default async function SeriesDetailPage({
   return (
     <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-10 px-6 py-16">
       <JsonLd
+        data={creativeWorkSeriesJsonLd({
+          title: series.title,
+          description: toMetaDescription(series.description),
+          slug,
+          image: series.coverImage ? mediaImageUrl(series.coverImage.publicId) : undefined,
+          works: artworks.map((artwork) => ({ title: artwork.title, slug: artwork.slug })),
+        })}
+      />
+      <JsonLd
         data={breadcrumbJsonLd([
           { name: "Home", path: "/" },
           { name: "Portfolio", path: "/portfolio" },
@@ -61,7 +71,15 @@ export default async function SeriesDetailPage({
       />
       <Breadcrumbs items={[{ label: "Portfolio", href: "/portfolio" }, { label: "Series", href: "/series" }, { label: series.title }]} />
       <header className="flex flex-col gap-3">
-        <h1 className="text-3xl font-medium text-foreground">{series.title}</h1>
+        <div className="flex items-start justify-between gap-4">
+          <h1 className="min-w-0 text-3xl font-medium text-foreground">{series.title}</h1>
+          <ShareMenu
+            title={series.title}
+            url={absoluteUrl(`/portfolio/series/${slug}`)}
+            contentType="series"
+            itemId={slug}
+          />
+        </div>
         {series.description ? <p className="max-w-2xl text-muted">{series.description}</p> : null}
       </header>
 

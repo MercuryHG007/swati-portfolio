@@ -29,7 +29,10 @@ Events the site sends (check these in GA4 after setup):
 - `page_view`: every page, including client-side navigation.
 - `view_item`: an artwork page is opened.
 - `contact_click`: the Instagram button on the contact page is clicked.
-- `generate_lead`: a contact message is sent successfully.
+- `generate_lead`: a contact message is sent successfully. It counts once per enquiry, even if the thank-you page is reloaded.
+- `enquire_click`: an artwork page's enquire button is clicked. The `location` parameter says which one.
+- `share`: a share action is started from an artwork, series or exhibition page. The `method` parameter is `native`, `whatsapp` or `copy`.
+- `social_click`: the Instagram link in the site footer is clicked.
 
 ---
 

@@ -1,4 +1,4 @@
-import { clearAttribution } from "@/lib/attribution";
+import { clearAttribution, forgetLanding } from "@/lib/attribution";
 
 export const CONSENT_STORAGE_KEY = "swati:analytics-consent";
 const CONSENT_CHANGE_EVENT = "swati:analytics-consent-change";
@@ -22,7 +22,10 @@ export function writeConsent(choice: ConsentChoice): void {
   } catch {
     // Storage is unavailable in some private browsing modes; the choice then lasts for this page only.
   }
-  if (choice === "denied") clearAttribution();
+  if (choice === "denied") {
+    clearAttribution();
+    forgetLanding();
+  }
   window.gtag?.("consent", "update", { analytics_storage: choice });
   window.dispatchEvent(new Event(CONSENT_CHANGE_EVENT));
 }

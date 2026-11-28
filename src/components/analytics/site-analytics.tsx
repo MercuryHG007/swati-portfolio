@@ -3,7 +3,7 @@
 import Script from "next/script";
 import { Suspense, useEffect, useRef, useSyncExternalStore } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
-import { captureAttribution } from "@/lib/attribution";
+import { captureAttribution, rememberLanding } from "@/lib/attribution";
 import { CONSENT_STORAGE_KEY, readConsent } from "@/lib/consent";
 import { GA_MEASUREMENT_ID, canTrackAnalytics, trackPageView } from "@/lib/analytics";
 
@@ -34,6 +34,7 @@ export function SiteAnalytics() {
   const enabled = useSyncExternalStore(noopSubscribe, canTrackAnalytics, () => false);
 
   useEffect(() => {
+    rememberLanding();
     if (readConsent() === "granted") captureAttribution();
   }, []);
 

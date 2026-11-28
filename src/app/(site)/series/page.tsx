@@ -25,7 +25,7 @@ export default async function SeriesIndexPage() {
 
   return (
     <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-10 px-6 py-16">
-      <JsonLd data={collectionJsonLd({ name: "Series", description, path: "/series" })} />
+      <JsonLd data={collectionJsonLd({ name: "Series", description, path: "/series", items: series.map((s) => ({ name: s.title, path: `/portfolio/series/${s.slug}` })) })} />
       <Breadcrumbs items={[{ label: "Portfolio", href: "/portfolio" }, { label: "Series" }]} />
       <header className="flex flex-col gap-3">
         <h1 className="text-3xl font-medium text-foreground">Series</h1>
