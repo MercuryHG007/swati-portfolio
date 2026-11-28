@@ -13,7 +13,7 @@ const contentSecurityPolicy = [
   ["img-src 'self' data: blob:", mediaOrigin, "https://*.google-analytics.com https://*.googletagmanager.com https://www.facebook.com"].filter(Boolean).join(" "),
   "font-src 'self' data:",
   // Turnstile fetches a data: URL internally, so data: is needed here or the widget logs a violation.
-  "connect-src 'self' data: https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://*.doubleclick.net https://challenges.cloudflare.com https://www.facebook.com https://connect.facebook.net",
+  ["connect-src 'self' data: https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://*.doubleclick.net https://challenges.cloudflare.com https://www.facebook.com https://connect.facebook.net", mediaOrigin].filter(Boolean).join(" "),
   ["media-src 'self'", mediaOrigin].filter(Boolean).join(" "),
   "frame-src https://challenges.cloudflare.com",
   "object-src 'none'",

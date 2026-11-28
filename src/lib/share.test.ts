@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
-import { shareText, shareUrl, whatsappShareHref } from "./share";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { fetchShareImage, shareImageFileName, shareText, shareUrl, whatsappShareHref } from "./share";
 
 describe("shareUrl", () => {
   it("tags the canonical page with its share channel and content type", () => {
@@ -25,5 +25,38 @@ describe("whatsappShareHref", () => {
     expect(decodeURIComponent(href.slice("https://wa.me/?text=".length))).toBe(
       'See "Lotus" by Swati Garg\nhttps://www.example.com/artwork/lotus?utm_source=whatsapp',
     );
+  });
+});
+
+describe("shareImageFileName", () => {
+  it("slugifies the title and takes the extension from the image type", () => {
+    expect(shareImageFileName("Lotus & Moon: Study #2", "image/webp")).toBe("lotus-moon-study-2.webp");
+  });
+
+  it("falls back to a generic name when the title has no letters or digits", () => {
+    expect(shareImageFileName("!!!", "image/jpeg")).toBe("artwork.jpeg");
+  });
+});
+
+describe("fetchShareImage", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("returns the image as a named File", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(new Blob(["x"], { type: "image/webp" }), { status: 200 })));
+    const file = await fetchShareImage("https://media.example.com/a-w1200.webp", "Lotus");
+    expect(file?.name).toBe("lotus.webp");
+    expect(file?.type).toBe("image/webp");
+  });
+
+  it("returns null when the response is an error", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("no", { status: 403 })));
+    expect(await fetchShareImage("https://media.example.com/a.webp", "Lotus")).toBeNull();
+  });
+
+  it("returns null when the request is blocked, such as by a missing CORS policy", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new TypeError("Failed to fetch")));
+    expect(await fetchShareImage("https://media.example.com/a.webp", "Lotus")).toBeNull();
   });
 });

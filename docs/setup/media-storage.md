@@ -35,6 +35,21 @@ custom domain, so it fails with it.
    ]
    ```
 
+   The **Share** button attaches artwork photos to the native share sheet. That needs a read-only CORS policy on the
+   public `swati-media` bucket too. The `"*"` header covers the `Cache-Control` and `Pragma` headers the browser adds to
+   reloads. Without this policy, sharing still works, but sends only the link:
+
+   ```json
+   [
+     {
+       "AllowedOrigins": ["https://www.<your domain>", "http://localhost:3000"],
+       "AllowedMethods": ["GET"],
+       "AllowedHeaders": ["*"],
+       "MaxAgeSeconds": 3600
+     }
+   ]
+   ```
+
 4. **Create an API token** under R2 → Manage API tokens with Object Read & Write, limited to the three buckets above.
    Copy the access key ID and secret. Cloudflare shows the secret only once.
 5. **Set the environment variables** (`.env.local` for development, Vercel for production):
@@ -71,3 +86,5 @@ size.
   doesn't match.
 - **Images don't load.** Check `NEXT_PUBLIC_MEDIA_BASE_URL` and that the custom domain shows as Active on the bucket.
   Then open `https://media.<your domain>/swati-portfolio/_health/canary-w160.webp`.
+- **Share sends only the link, without the photo.** The public `swati-media` bucket is missing the read-only CORS policy
+  from step 3. The browser console shows the CORS error.

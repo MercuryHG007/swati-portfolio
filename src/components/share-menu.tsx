@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react"
 import { Check, Link as LinkIcon, MessageCircle, Share2, Send } from "lucide-react";
 import { trackEvent } from "@/lib/analytics";
 import {
+  fetchShareImage,
   shareText,
   shareUrl,
   whatsappShareHref,
@@ -22,15 +23,19 @@ export function ShareMenu({
   url,
   contentType,
   itemId,
+  imageUrl,
 }: {
   title: string;
   // Absolute canonical URL of the page. Each channel adds its own tags.
   url: string;
   contentType: ShareContentType;
   itemId: string;
+  // Image shared alongside the link on native share, so apps like Instagram can show the picture.
+  imageUrl?: string;
 }) {
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [shareImage, setShareImage] = useState<File | null>(null);
   const rootRef = useRef<HTMLDivElement>(null);
   const menuId = useId();
   const canNativeShare = useSyncExternalStore(noopSubscribe, supportsNativeShare, () => false);
@@ -51,6 +56,19 @@ export function ShareMenu({
     };
   }, [open]);
 
+  // Fetch the image while the menu is open, not on tap: browsers only allow navigator.share from the tap itself,
+  // and an await in between can make Safari reject it.
+  useEffect(() => {
+    if (!open || !canNativeShare || !imageUrl || shareImage) return;
+    let active = true;
+    fetchShareImage(imageUrl, title).then((file) => {
+      if (active) setShareImage(file);
+    });
+    return () => {
+      active = false;
+    };
+  }, [open, canNativeShare, imageUrl, title, shareImage]);
+
   // Counts the start of each share action (the native sheet, WhatsApp, or copy), not a completed share.
   function track(method: ShareChannel) {
     trackEvent("share", { method, content_type: contentType, item_id: itemId });
@@ -59,10 +77,20 @@ export function ShareMenu({
   async function shareNatively() {
     track("native");
     setOpen(false);
+    const data = { title, text: shareText(title), url: shareUrl(url, "native", contentType) };
+    const files = shareImage && navigator.canShare?.({ files: [shareImage] }) ? [shareImage] : [];
     try {
-      await navigator.share({ title, text: shareText(title), url: shareUrl(url, "native", contentType) });
-    } catch {
-      // Dismissing the native sheet rejects the promise; there is nothing to report.
+      await navigator.share(files.length ? { ...data, files } : data);
+    } catch (error) {
+      // Dismissing the sheet rejects with AbortError. Any other failure with a file retries as a link-only share.
+      const dismissed = error instanceof DOMException && error.name === "AbortError";
+      if (files.length && !dismissed) {
+        try {
+          await navigator.share(data);
+        } catch {
+          // Nothing else to try; the visitor can use another option.
+        }
+      }
     }
   }
 

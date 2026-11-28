@@ -289,7 +289,9 @@ async function getAboutLive() {
 async function getSitemapEntriesLive() {
   await connectToDatabase();
   const [artworks, series, exhibitions] = await Promise.all([
-    Artwork.find({ status: "published" }).select("slug updatedAt").lean<{ slug: string; updatedAt: Date }[]>(),
+    Artwork.find({ status: "published" })
+      .select("slug updatedAt images.publicId")
+      .lean<{ slug: string; updatedAt: Date; images?: { publicId: string }[] }[]>(),
     Series.find({ status: "published" }).select("slug updatedAt").lean<{ slug: string; updatedAt: Date }[]>(),
     Exhibition.find({ status: "published" }).select("slug updatedAt").lean<{ slug: string; updatedAt: Date }[]>(),
   ]);

@@ -72,6 +72,7 @@ export default async function ArtworkDetailPage({
   }
 
   const dimensions = formatDimensions(artwork.dimensions);
+  const shareImageUrl = artwork.images?.[0] ? mediaImageUrl(artwork.images[0].publicId) : undefined;
   // Only the values that exist become parts, so the separators never lead, trail or double up.
   const metaParts: ReactNode[] = [];
   const year = getYear(artwork.dateMade);
@@ -175,6 +176,7 @@ export default async function ArtworkDetailPage({
               url={absoluteUrl(`/artwork/${artwork.slug}`)}
               contentType="artwork"
               itemId={artwork.slug}
+              imageUrl={shareImageUrl}
             />
           </div>
         </div>
