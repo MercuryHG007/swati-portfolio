@@ -91,15 +91,33 @@
   height: 36px;
 }
 
+/* Floats over the stage so a zoomed image can use the full width instead of stopping at the arrows. */
 .navButton {
+  position: absolute;
+  top: 50%;
+  z-index: 1;
   width: 40px;
   height: 40px;
-  align-self: center;
+  transform: translateY(-50%);
+  background: rgb(18 18 20 / 0.55);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
 }
 
-.iconButton:hover:not(:disabled),
-.navButton:hover:not(:disabled) {
+.navPrev {
+  left: clamp(16px, 2vw, 32px);
+}
+
+.navNext {
+  right: clamp(16px, 2vw, 32px);
+}
+
+.iconButton:hover:not(:disabled) {
   background: rgb(255 255 255 / 0.28);
+}
+
+.navButton:hover:not(:disabled) {
+  background: rgb(18 18 20 / 0.8);
 }
 
 .iconButton:disabled {
@@ -115,9 +133,9 @@
 }
 
 .body {
+  position: relative;
   display: flex;
   align-items: stretch;
-  gap: 8px;
   flex: 1;
   min-height: 0;
   padding: 0 clamp(8px, 2vw, 24px) 16px;
@@ -216,6 +234,11 @@
   .navButton {
     width: 48px;
     height: 48px;
+  }
+
+  /* At 100% zoom keep the picture clear of the arrows; zooming in still lets it slide under them. */
+  .image {
+    max-width: calc(100% - 2 * (clamp(16px, 2vw, 32px) + 60px));
   }
 }
 

@@ -422,7 +422,7 @@ export function ArtworkLightbox({ slides, title, initialIndex, onClose }: Artwor
         {hasMultiple && (
           <button
             type="button"
-            className={styles.navButton}
+            className={`${styles.navButton} ${styles.navPrev}`}
             aria-label="Previous image"
             onClick={() => goTo(index - 1)}
           >
@@ -470,7 +470,7 @@ export function ArtworkLightbox({ slides, title, initialIndex, onClose }: Artwor
         {hasMultiple && (
           <button
             type="button"
-            className={styles.navButton}
+            className={`${styles.navButton} ${styles.navNext}`}
             aria-label="Next image"
             onClick={() => goTo(index + 1)}
           >

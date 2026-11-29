@@ -154,95 +154,87 @@ export default async function ArtworkDetailPage({
       />
       <AdViewContent id={artwork.slug} name={artwork.title} />
       <Breadcrumbs items={breadcrumbItems} />
-      <ArtworkGallery images={artwork.images ?? []} title={artwork.title} />
+      {/* From `lg` the picture (fitted to the viewport height) and its details sit side by side, so neither needs scrolling. */}
+      <div className="flex flex-col gap-10 lg:grid lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start lg:gap-12">
+        <ArtworkGallery images={artwork.images ?? []} title={artwork.title} />
 
-      <div className="flex flex-col gap-3">
-        <div className="flex items-start justify-between gap-4">
-          <h1 className="min-w-0 text-2xl font-medium text-foreground">{artwork.title}</h1>
-          <div className="flex shrink-0 items-center gap-2">
-            <div className="hidden sm:block">
-              <TrackClickButton
-                href={enquireHref}
-                event="enquire_click"
-                params={{ item_id: artwork.slug, location: "artwork_header" }}
-                size="sm"
-                variant="inverse"
-              >
-                {enquireLabel}
-              </TrackClickButton>
+        <div className="flex flex-col gap-3 lg:pt-2">
+          <div className="flex items-start justify-between gap-4">
+            <h1 className="min-w-0 text-2xl font-medium text-foreground">{artwork.title}</h1>
+            <div className="flex shrink-0 items-center gap-2">
+              <ShareMenu
+                title={artwork.title}
+                url={absoluteUrl(`/artwork/${artwork.slug}`)}
+                contentType="artwork"
+                itemId={artwork.slug}
+                imageUrl={shareImageUrl}
+              />
             </div>
-            <ShareMenu
-              title={artwork.title}
-              url={absoluteUrl(`/artwork/${artwork.slug}`)}
-              contentType="artwork"
-              itemId={artwork.slug}
-              imageUrl={shareImageUrl}
-            />
           </div>
-        </div>
-        <div className="flex flex-wrap items-center gap-2 text-sm text-muted">
-          {metaParts.map((part, index) => (
-            <Fragment key={index}>
-              {index > 0 ? <span aria-hidden>·</span> : null}
-              {part}
-            </Fragment>
-          ))}
-        </div>
-
-        {artwork.subjects?.length > 0 ? (
-          <div className="flex flex-wrap gap-2">
-            {artwork.subjects.map((subject: { slug: string; name: string }) => (
-                <Pill key={subject.slug} href={`/portfolio?subject=${encodeURIComponent(subject.slug)}#portfolio`}>
-                  {subject.name}
-                </Pill>
+          <div className="flex flex-wrap items-center gap-2 text-sm text-muted">
+            {metaParts.map((part, index) => (
+              <Fragment key={index}>
+                {index > 0 ? <span aria-hidden>·</span> : null}
+                {part}
+              </Fragment>
             ))}
           </div>
-        ) : null}
 
-        {artwork.description ? <p className="max-w-2xl text-muted">{artwork.description}</p> : null}
-
-        {artwork.series ? (
-          <p className="text-sm text-muted">
-            Part of the{" "}
-            {seriesIsLinkable ? (
-              <TextLink href={`/portfolio/series/${artwork.series.slug}`} variant="primary" className="text-accent">
-                {artwork.series.title}
-              </TextLink>
-            ) : (
-              <span className="text-foreground">{artwork.series.title}</span>
-            )}{" "}
-            series.
-          </p>
-        ) : null}
-
-        {exhibitions.length > 0 ? (
-          <div className="flex flex-col gap-2">
-            <p className="text-sm text-foreground">Exhibited in {exhibitions.length} exhibition{exhibitions.length === 1 ? "" : "s"}:</p>
-            <ul className="flex flex-col gap-1 text-sm">
-              {exhibitions.map((exhibition) => (
-                <li key={exhibition.slug}>
-                  <TextLink href={`/exhibitions/${exhibition.slug}`} variant="primary" className="text-accent">
-                    {exhibition.title}
-                  </TextLink>{" "}
-                  <span className="text-muted">
-                    ({formatDateRange(exhibition.startDate, exhibition.endDate)})
-                  </span>
-                </li>
+          {artwork.subjects?.length > 0 ? (
+            <div className="flex flex-wrap gap-2">
+              {artwork.subjects.map((subject: { slug: string; name: string }) => (
+                  <Pill key={subject.slug} href={`/portfolio?subject=${encodeURIComponent(subject.slug)}#portfolio`}>
+                    {subject.name}
+                  </Pill>
               ))}
-            </ul>
-          </div>
-        ) : null}
+            </div>
+          ) : null}
 
-        <div className="sm:hidden">
-          <TrackClickButton
-            href={enquireHref}
-            event="enquire_click"
-            params={{ item_id: artwork.slug, location: "artwork_footer" }}
-            size="sm"
-            variant="inverse"
-          >
-            {enquireLabel}
-          </TrackClickButton>
+          {artwork.description ? <p className="max-w-2xl text-muted">{artwork.description}</p> : null}
+
+          {artwork.series ? (
+            <p className="text-sm text-muted">
+              Part of the{" "}
+              {seriesIsLinkable ? (
+                <TextLink href={`/portfolio/series/${artwork.series.slug}`} variant="primary" className="text-accent">
+                  {artwork.series.title}
+                </TextLink>
+              ) : (
+                <span className="text-foreground">{artwork.series.title}</span>
+              )}{" "}
+              series.
+            </p>
+          ) : null}
+
+          {exhibitions.length > 0 ? (
+            <div className="flex flex-col gap-2">
+              <p className="text-sm text-foreground">Exhibited in {exhibitions.length} exhibition{exhibitions.length === 1 ? "" : "s"}:</p>
+              <ul className="flex flex-col gap-1 text-sm">
+                {exhibitions.map((exhibition) => (
+                  <li key={exhibition.slug}>
+                    <TextLink href={`/exhibitions/${exhibition.slug}`} variant="primary" className="text-accent">
+                      {exhibition.title}
+                    </TextLink>{" "}
+                    <span className="text-muted">
+                      ({formatDateRange(exhibition.startDate, exhibition.endDate)})
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
+
+          <div className="pt-2">
+            <TrackClickButton
+              href={enquireHref}
+              event="enquire_click"
+              params={{ item_id: artwork.slug, location: "artwork_footer" }}
+              size="sm"
+              variant="inverse"
+            >
+              {enquireLabel}
+            </TrackClickButton>
+          </div>
         </div>
       </div>
 
