@@ -6,7 +6,7 @@ What keeps the site up when MongoDB or image storage fails, and how to restore a
 
 | Failure | What visitors see | What you do |
 | --- | --- | --- |
-| **MongoDB unreachable** | Public pages, portfolio listings and filters are served from the content snapshot, read-only. Contact enquiries are saved encrypted to R2 and still reach your inbox by email. Admin is unavailable. | Check Atlas status. Nothing else is needed. |
+| **MongoDB unreachable** | Public pages, portfolio listings and filters are served from the content snapshot, read-only. Contact messages are saved encrypted to R2 and still reach your inbox by email. Admin is unavailable. | Check Atlas status. Nothing else is needed. |
 | **MongoDB emptied or wiped, still reachable** | If the database has no published artworks at all, reads are served from the snapshot, so pages keep their content. A single unpublished piece is not affected. The snapshot job refuses to overwrite a snapshot that has artworks with an empty one. | [Restore the database](#restore-the-database). |
 | **R2 media domain down** | Images don't load until R2 or the media domain recovers. The health probe emails you within about 30 minutes. | Check Cloudflare status and the alert. Nothing else is needed. |
 | **Cloudflare account or R2 data lost** | Images are broken. Pages keep working while MongoDB is up, but the content snapshot is in R2 too, so the read fallback is gone until it's rebuilt. | Restore the images from the off-site copy with [Restore images](#restore-images). If MongoDB is also lost, [restore the database](#restore-the-database) first. |
@@ -18,10 +18,8 @@ What keeps the site up when MongoDB or image storage fails, and how to restore a
 - **Snapshot freshness.** The snapshot is rebuilt after every admin save and daily at 20:30 UTC.
   Changes made directly in MongoDB aren't captured until the next rebuild. The portfolio catalogue is in the
   snapshot too, so build one after each deploy (step 7 of the setup).
-- **Contact enquiries saved during an outage** reach the admin inbox when the nightly job replays them, which can be
+- **Contact messages saved during an outage** reach the admin inbox when the nightly job replays them, which can be
   up to 24 hours later. They are also emailed straight away.
-- **Crops.** Cropped images use CSS `object-fit: cover`, centred on the picture (or a face point on the About page).
-  Variants are never cropped on the server.
 - **Images are served from R2 only.** The off-site copy in the backup repo is for recovery, not delivery. It holds the
   originals, and the WebP variants are rebuilt from them on restore. Images deleted in admin stay in the copy, so they
   can be recovered.
@@ -32,26 +30,7 @@ What keeps the site up when MongoDB or image storage fails, and how to restore a
 - **Admin, messages and analytics** need the database.
 - **Not a full backup.** The snapshot holds only what public pages show. The nightly dump is the full backup.
 
-## How it works
-
-- **Read fallback.** Public read queries in [queries.ts](../../src/lib/queries.ts) are wrapped by
-  [resilient-read.ts](../../src/lib/resilient-read.ts). They try MongoDB first. After a failure the
-  wrapper serves the snapshot and skips MongoDB for 60 seconds. Connection timeouts are 3 seconds
-  ([mongodb.ts](../../src/lib/mongodb.ts)).
-- **Portfolio listings.** [portfolio-fallback.ts](../../src/lib/portfolio-fallback.ts) filters, shuffles and counts the
-  snapshot's catalogue with the same rules as the MongoDB queries, so filters, pages and facets match the live site.
-- **Snapshot.** [content-snapshot.ts](../../src/lib/content-snapshot.ts) runs every wrapped query with the arguments
-  the site uses and stores the results in R2 at `content/<database name>/snapshot.json`. Each admin save schedules a
-  rebuild after the response, and [a daily Vercel cron](../../vercel.json) rebuilds it too.
-- **Image delivery.** Pages load `https://media.<your domain>/<public_id>-w<width>.webp` straight from R2 through its
-  custom domain. Each upload is stored as seven pre-made WebP widths (160 to 2400 px), and the browser asks for the
-  nearest one, so nothing is resized on request. Uploads go from the browser to the originals bucket with a short-lived
-  signed URL, then `/api/admin/upload/process` writes the variants ([media-variants.ts](../../src/lib/media-variants.ts)).
-  Keys and widths are shared in [media-storage.ts](../../src/lib/media-storage.ts). OG tags and JSON-LD use the same URLs.
-- **Contact enquiries.** If saving to MongoDB fails, the message is encrypted and written to R2 under
-  `contact-spool/`. The nightly cron moves each one into the database and deletes the file. Replays are idempotent.
-- **Backups.** [disaster-recovery.yml](../../.github/workflows/disaster-recovery.yml) runs nightly. It compares a
-  fingerprint of the collections (counts and latest `updatedAt`) with the last backup, and skips the dump when nothing
+## How backups and monitoring work [disaster-recovery.yml](../../.github/workflows/disaster-recovery.yml) runs nightly. It compares a  fingerprint of the collections (counts and latest `updatedAt`) with the last backup, and skips the dump when nothing
   changed. A full dump is taken at least weekly, and whenever you run the workflow with `force` set. Dumps are
   encrypted with AES-256-GCM and uploaded to R2. They keep 30 days plus the first dump of each month. Each dump is named
   by its UTC time, for example `backups/mongo/2026-11-17T07-19-15Z.archive.gz.enc`.
@@ -68,11 +47,9 @@ What keeps the site up when MongoDB or image storage fails, and how to restore a
 
 ## One-time setup
 
-1. **Create the R2 buckets** in Cloudflare, following [Image storage](./media-storage.md):
-   - `swati-backups` (private): database dumps, the snapshot and the probe state.
-   - `swati-media` (public, custom domain `media.<your domain>`): the WebP variants the site serves.
-   - `swati-media-originals` (private): the original uploads, used to rebuild variants.
-2. **Create an R2 API token** with Object Read & Write on those three buckets. Note the account ID, access key ID and secret.
+1. **Create the buckets and an R2 API token** as described in [Image storage](./media-storage.md#setup). The three
+   buckets are `swati-backups` (private), `swati-media` (public) and `swati-media-originals` (private). Note the
+   account ID, access key ID and secret.
 3. **Generate the backup passphrase** with `openssl rand -base64 48`. Store it in a password manager. Without it,
    no backup can be decrypted.
 4. **Add these GitHub Actions secrets:** `MONGODB_URI` (production), `BACKUP_ENCRYPTION_KEY`, `R2_ACCOUNT_ID`,
@@ -81,7 +58,7 @@ What keeps the site up when MongoDB or image storage fails, and how to restore a
    token with Contents read and write on the private `swati-portfolio-backups` repo only. Create that repo first,
    empty and private.
 5. **Add these Vercel environment variables** (Production): `NEXT_PUBLIC_MEDIA_BASE_URL`, `R2_MEDIA_BUCKET`,
-   `R2_ORIGINALS_BUCKET`, `BACKUP_ENCRYPTION_KEY` (encrypts contact enquiries spooled during an outage), `R2_ACCOUNT_ID`,
+   `R2_ORIGINALS_BUCKET`, `BACKUP_ENCRYPTION_KEY` (encrypts contact messages spooled during an outage), `R2_ACCOUNT_ID`,
    `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BACKUP_BUCKET` and `CRON_SECRET`.
    Use a random value for `CRON_SECRET`. Vercel Cron sends it automatically.
 6. **Run the workflow once** from Actions → Disaster recovery → Run workflow. Check that the two buckets have objects.
@@ -205,7 +182,7 @@ local values, and clear the database variables below only in the copy.
    `mongodb://127.0.0.1:9/swati_portfolio?serverSelectionTimeoutMS=2000&directConnection=true`. The snapshot is keyed
    by that name, so it must match. Check `/`, `/portfolio`, an artwork page, `/contact`, and
    `/api/health/snapshot` (expect `200`). `/api/health/db` is expected to return 500.
-2. **Contact enquiries during an outage.** Still with the database down, submit the contact form. Check that an object
+2. **Contact messages during an outage.** Still with the database down, submit the contact form. Check that an object
    appears under `contact-spool/` in the backup bucket. Then call the cron route with the `CRON_SECRET` from that
    environment, and check the response's `contactSpool.replayed` count and that the message is in the admin inbox.
 3. **Monitoring.** Run `node --env-file=.env.local scripts/probe-media-health.mjs --dry-run` with a bad

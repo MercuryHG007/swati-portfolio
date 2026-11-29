@@ -8,11 +8,18 @@ import { JsonLd } from "@/components/json-ld";
 import { PrevNextNav } from "@/components/prev-next-nav";
 import { getPrevNext } from "@/lib/prev-next";
 import { ArtworkCard } from "@/components/artwork-card";
+import { ShareMenu } from "@/components/share-menu";
 import { getYear } from "@/lib/format";
 import { toMetaDescription } from "@/lib/meta-description";
-import { breadcrumbJsonLd, exhibitionJsonLd, mediaImageUrl, pageMetadata } from "@/lib/seo";
+import { absoluteUrl, breadcrumbJsonLd, exhibitionJsonLd, mediaImageUrl, pageMetadata } from "@/lib/seo";
 
 export const revalidate = 60;
+
+// Empty on purpose: nothing is prerendered at build, so builds make no database calls. Each exhibition is rendered on
+// its first visit and then cached for `revalidate` seconds.
+export async function generateStaticParams() {
+  return [];
+}
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
@@ -64,9 +71,17 @@ export default async function ExhibitionDetailPage({
         <p className="text-xs uppercase tracking-widest text-muted">
           {exhibition.type === "solo" ? "Solo exhibition" : "Group exhibition"}
         </p>
-        <h1 className="text-4xl font-medium leading-tight tracking-tight text-foreground md:text-6xl">
-          {exhibition.title}
-        </h1>
+        <div className="flex items-start justify-between gap-4">
+          <h1 className="min-w-0 text-4xl font-medium leading-tight tracking-tight text-foreground md:text-6xl">
+            {exhibition.title}
+          </h1>
+          <ShareMenu
+            title={exhibition.title}
+            url={absoluteUrl(`/exhibitions/${exhibition.slug}`)}
+            contentType="exhibition"
+            itemId={exhibition.slug}
+          />
+        </div>
         <p className="text-lg text-foreground">
           {exhibition.venue}
           {location ? `, ${location}` : ""}

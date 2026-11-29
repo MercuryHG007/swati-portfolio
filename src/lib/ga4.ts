@@ -8,7 +8,7 @@ const SCOPE = "https://www.googleapis.com/auth/analytics.readonly";
 const MAX_BATCH_SIZE = 5;
 
 // Only our own events; GA4's automatic events would crowd out what we track.
-export const TRACKED_EVENTS = ["view_item", "contact_click", "generate_lead"];
+export const TRACKED_EVENTS = ["view_item", "contact_click", "generate_lead", "enquire_click", "share", "social_click"];
 
 export interface DateRange {
   name: string;

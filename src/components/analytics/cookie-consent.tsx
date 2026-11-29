@@ -4,15 +4,16 @@ import { useSyncExternalStore } from "react";
 import { Button } from "@/components/button/button";
 import { TextLink, textLinkClasses } from "@/components/text-link/text-link";
 import { canTrackAnalytics } from "@/lib/analytics";
+import { canTrackAds } from "@/lib/ad-pixels";
 import { captureAttribution } from "@/lib/attribution";
 import { clearConsent, readConsent, subscribeConsent, writeConsent } from "@/lib/consent";
 
 const noopSubscribe = () => () => {};
 const noConsent = () => null;
 
-// Shown only where GA4 would run. Rejecting keeps analytics off and stops attribution capture.
+// Shown wherever a consent-gated tag would run (GA4 or an ad pixel). Rejecting keeps them off and stops attribution capture.
 export function CookieConsent() {
-  const trackable = useSyncExternalStore(noopSubscribe, canTrackAnalytics, () => false);
+  const trackable = useSyncExternalStore(noopSubscribe, () => canTrackAnalytics() || canTrackAds(), () => false);
   const choice = useSyncExternalStore(subscribeConsent, readConsent, noConsent);
 
   if (!trackable || choice !== null) return null;

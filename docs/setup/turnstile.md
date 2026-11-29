@@ -96,8 +96,7 @@ browser code, so they take effect only in a new deployment.
 | --- | --- | --- |
 | No widget on the contact page | `NEXT_PUBLIC_TURNSTILE_SITE_KEY` is blank in that environment, or the build predates the variable | Set the key, then redeploy |
 | Widget shows an error, or never finishes | The current hostname isn't listed on the widget | Add the hostname in Cloudflare (Part 1). Preview `*.vercel.app` hosts need their own entry or are not supported |
-| Every submission returns a captcha error | The secret key is blank while the site key is set, or the secret is from a different widget than the site key | Copy both keys from the same widget and set both |
-| Every submission returns a captcha error, and the secret is set | Keys are from different widgets, or the secret has extra spaces | Recopy both keys from one widget |
+| Every submission returns a captcha error | The secret key is blank while the site key is set, the two keys come from different widgets, or the secret has extra spaces | Copy both keys from the same widget, set both, and redeploy |
 | Captcha error on a real visit | The visitor's check expired, or they reloaded the form after the check | Ask them to complete the check again and submit |
 | Works in production but not on UAT | UAT's hostname isn't listed on its widget, or UAT still uses the production keys | Fix the UAT widget or variables, then redeploy UAT |
 
@@ -122,9 +121,6 @@ UAT widget and list `localhost`.
 **What if the secret key leaks?**
 Rotate it in the Cloudflare widget settings. Update `TURNSTILE_SECRET_KEY` in `.env.local` and in
 Vercel, then redeploy. Until you do, the form rejects every submission.
-
-**Does a rejected submission get saved?**
-No. The check runs before the message is saved or emailed.
 
 ## Checklist
 

@@ -1,6 +1,5 @@
 import { Fragment, type ReactNode } from "react";
 import type { Metadata } from "next";
-import { Button } from "@/components/button/button";
 import { TextLink } from "@/components/text-link/text-link";
 import { notFound, permanentRedirect } from "next/navigation";
 import {
@@ -14,13 +13,15 @@ import { Breadcrumbs, type BreadcrumbItem } from "@/components/breadcrumbs";
 import { Pill } from "@/components/pill/pill";
 import { PrevNextNav } from "@/components/prev-next-nav";
 import { ArtworkGallery } from "@/components/artwork-gallery";
-import { ShareButton } from "@/components/share-button";
+import { ShareMenu } from "@/components/share-menu";
+import { AdViewContent } from "@/components/analytics/ad-pixels";
 import { TrackOnMount } from "@/components/analytics/track-on-mount";
+import { TrackClickButton } from "@/components/analytics/track-click-button";
 import { getPrevNext } from "@/lib/prev-next";
 import { formatDateRange, formatDimensions, getYear } from "@/lib/format";
 import { toMetaDescription } from "@/lib/meta-description";
 import { JsonLd } from "@/components/json-ld";
-import { breadcrumbJsonLd, mediaImageUrl, pageMetadata, visualArtworkJsonLd } from "@/lib/seo";
+import { absoluteUrl, breadcrumbJsonLd, mediaImageUrl, pageMetadata, visualArtworkJsonLd } from "@/lib/seo";
 import type { AvailabilityStatus } from "@/models/shared";
 
 const AVAILABILITY_TEXT: Record<AvailabilityStatus, string> = {
@@ -29,6 +30,12 @@ const AVAILABILITY_TEXT: Record<AvailabilityStatus, string> = {
 };
 
 export const revalidate = 60;
+
+// Empty on purpose: nothing is prerendered at build, so builds make no database calls. Each artwork is rendered on its
+// first visit and then cached for `revalidate` seconds.
+export async function generateStaticParams() {
+  return [];
+}
 
 export async function generateMetadata({
   params,
@@ -65,6 +72,7 @@ export default async function ArtworkDetailPage({
   }
 
   const dimensions = formatDimensions(artwork.dimensions);
+  const shareImageUrl = artwork.images?.[0] ? mediaImageUrl(artwork.images[0].publicId) : undefined;
   // Only the values that exist become parts, so the separators never lead, trail or double up.
   const metaParts: ReactNode[] = [];
   const year = getYear(artwork.dateMade);
@@ -117,6 +125,7 @@ export default async function ArtworkDetailPage({
           size: dimensions ?? undefined,
           availability: (artwork.availability as AvailabilityStatus | null) ?? null,
           imagePublicIds: (artwork.images ?? []).map((image: { publicId: string }) => image.publicId),
+          subjects: (artwork.subjects ?? []).map((subject: { name: string }) => subject.name),
           series: artwork.series
             ? { title: artwork.series.title, slug: artwork.series.slug, linkable: seriesIsLinkable }
             : undefined,
@@ -143,6 +152,7 @@ export default async function ArtworkDetailPage({
           }],
         }}
       />
+      <AdViewContent id={artwork.slug} name={artwork.title} />
       <Breadcrumbs items={breadcrumbItems} />
       <ArtworkGallery images={artwork.images ?? []} title={artwork.title} />
 
@@ -151,11 +161,23 @@ export default async function ArtworkDetailPage({
           <h1 className="min-w-0 text-2xl font-medium text-foreground">{artwork.title}</h1>
           <div className="flex shrink-0 items-center gap-2">
             <div className="hidden sm:block">
-              <Button href={enquireHref} size="sm" variant="inverse">
+              <TrackClickButton
+                href={enquireHref}
+                event="enquire_click"
+                params={{ item_id: artwork.slug, location: "artwork_header" }}
+                size="sm"
+                variant="inverse"
+              >
                 {enquireLabel}
-              </Button>
+              </TrackClickButton>
             </div>
-            <ShareButton title={artwork.title} />
+            <ShareMenu
+              title={artwork.title}
+              url={absoluteUrl(`/artwork/${artwork.slug}`)}
+              contentType="artwork"
+              itemId={artwork.slug}
+              imageUrl={shareImageUrl}
+            />
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-2 text-sm text-muted">
@@ -212,9 +234,15 @@ export default async function ArtworkDetailPage({
         ) : null}
 
         <div className="sm:hidden">
-          <Button href={enquireHref} size="sm" variant="inverse">
+          <TrackClickButton
+            href={enquireHref}
+            event="enquire_click"
+            params={{ item_id: artwork.slug, location: "artwork_footer" }}
+            size="sm"
+            variant="inverse"
+          >
             {enquireLabel}
-          </Button>
+          </TrackClickButton>
         </div>
       </div>
 

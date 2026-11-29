@@ -1,9 +1,10 @@
+import { randomUUID } from "node:crypto";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { headers } from "next/headers";
 import { Button } from "@/components/button/button";
 import { TrackClickButton } from "@/components/analytics/track-click-button";
-import { TrackOnMount } from "@/components/analytics/track-on-mount";
+import { LeadTracker } from "@/components/analytics/lead-tracker";
 import { ContactAttributionField } from "@/components/analytics/contact-attribution-field";
 import { TurnstileWidget } from "@/components/turnstile-widget";
 import { connectToDatabase } from "@/lib/mongodb";
@@ -129,8 +130,10 @@ async function submitMessage(formData: FormData) {
     redirect(errorUrl("failed"));
   }
 
-  redirect("/contact?sent=1");
+  redirect(`/contact?sent=${randomUUID()}`);
 }
+
+const LEAD_ID_PATTERN = /^[0-9a-f-]{36}$/;
 
 export default async function ContactPage({
   searchParams,
@@ -170,7 +173,7 @@ export default async function ContactPage({
 
       {sent ? (
         <>
-          <TrackOnMount event="generate_lead" params={{ lead_source: "contact_form" }} />
+          {LEAD_ID_PATTERN.test(sent) ? <LeadTracker leadId={sent} /> : null}
           <p className="rounded-md border border-border bg-surface px-4 py-3 text-sm text-foreground">
             Thanks — your message has been sent.
           </p>

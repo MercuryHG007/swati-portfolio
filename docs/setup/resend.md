@@ -105,20 +105,12 @@ If no email arrives but the message appears in `/admin/messages`, the database i
 problem is the email path. Check the Resend logs, then the server logs for the
 `Failed to send contact notification email` message.
 
-## Image monitor alerts
+## Media health alerts
 
-The scheduled **Media health** workflow emails you when the media domain is down or critical. It uses
-the same Resend account, through these GitHub Actions secrets:
-
-| Secret | Purpose |
-| --- | --- |
-| `RESEND_API_KEY` | The same key as above |
-| `ALERT_EMAIL` | The address that receives alerts |
-| `RESEND_FROM_EMAIL` | Optional. Same as above |
-
-With Resend's default sender, mail is delivered only to the address on your Resend account. So either set
-`ALERT_EMAIL` to that address, or verify your domain (Part 2, Option B) before relying on alerts. See
-[disaster recovery](./disaster-recovery.md#one-time-setup) for the full list of steps.
+The **Media health** workflow emails alerts through this same Resend account. Its GitHub secrets are listed in
+[Disaster recovery](./disaster-recovery.md#one-time-setup) (step 9). With Resend's default sender, mail is delivered only
+to the address on your Resend account. So either set `ALERT_EMAIL` to that address, or verify your domain (Part 2,
+Option B) before relying on alerts.
 
 ---
 
@@ -131,7 +123,7 @@ With Resend's default sender, mail is delivered only to the address on your Rese
 | Resend log shows the sender domain is not verified or *403* | `RESEND_FROM_EMAIL` uses a domain you haven't verified | Finish Part 2 Option B, or unset `RESEND_FROM_EMAIL` for testing |
 | Resend log shows *Delivered*, but no email in your inbox | Spam filter, or the sender isn't yet trusted | Check spam, mark the message as "not spam", and keep the DNS records in place |
 | Replies go to the wrong address | Expected behaviour is a reply-to set to the visitor. If yours goes to the sender, check the mail client | The code sets `replyTo` to the visitor's address |
-| Test messages are blocked for "rate limited" on the site | The contact form throttles the same email address for 60 seconds | Wait a minute, or use a different test address |
+| The contact form reports a rate limit | The form allows 5 submissions per IP address in a 10-minute window | Wait 10 minutes, or submit from a different network |
 | `RESEND_FROM_EMAIL` set but sending fails | The code already wraps the value as `Name <address>`. If you add a display name or angle brackets yourself, the header is malformed | Set only the address, for example `hello@mail.yourdomain.com` |
 | DNS records added, but the domain still isn't verified | DNS changes take time, or a record was entered incorrectly. Some registrars add the root domain on their own | Wait, then check the record with `dig TXT <name>` (or `nslookup -type=TXT <name>`). Compare the answer with the value in Resend, and fix the name if the registrar appended the domain twice |
 | Changed `RESEND_API_KEY`, but the old behaviour continues | The server still has the old value | Restart the dev server, or redeploy |
@@ -151,22 +143,7 @@ No. The app sends only one email, to `CONTACT_TO_EMAIL`. The visitor sees the on
 **Can notifications go to more than one person?**
 Not without a code change. `CONTACT_TO_EMAIL` is a single address, and the code passes it as one value.
 
-**I submitted the form, but no email arrived. What do I check?**
-In this order:
-
-1. Is `/admin/messages` showing the message? If not, the database save failed. See the MongoDB guide.
-2. Are `RESEND_API_KEY` and `CONTACT_TO_EMAIL` set, and was the server restarted or redeployed?
-3. Does Resend's **Emails** or **Logs** page show the send, and what's its status?
-4. Is it in your spam folder?
-
-**Why does the site say "Thanks" if the email failed?**
-By design. The email is best-effort, and the message is already saved. The failure is logged on the server, so check the logs or Resend's dashboard.
-
-**Where do messages live if email is turned off?**
-At `/admin/messages`. Email is only a copy.
-
-**Will a reply from my inbox reach the visitor?**
-Yes. The code sets the reply-to address to the visitor's email, so **Reply** in your mail client addresses them directly.
+## Questions and answers
 
 ## Checklist
 

@@ -8,12 +8,12 @@ const mediaOrigin = process.env.NEXT_PUBLIC_MEDIA_BASE_URL ? new URL(process.env
 const contentSecurityPolicy = [
   "default-src 'self'",
   // Next.js inline bootstrap scripts and gtag's inline init need 'unsafe-inline'; nonces would require the proxy to run on every route.
-  "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com https://challenges.cloudflare.com",
+  "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com https://challenges.cloudflare.com https://connect.facebook.net",
   "style-src 'self' 'unsafe-inline'",
-  ["img-src 'self' data: blob:", mediaOrigin, "https://*.google-analytics.com https://*.googletagmanager.com"].filter(Boolean).join(" "),
+  ["img-src 'self' data: blob:", mediaOrigin, "https://*.google-analytics.com https://*.googletagmanager.com https://www.facebook.com"].filter(Boolean).join(" "),
   "font-src 'self' data:",
   // Turnstile fetches a data: URL internally, so data: is needed here or the widget logs a violation.
-  "connect-src 'self' data: https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://*.doubleclick.net https://challenges.cloudflare.com",
+  ["connect-src 'self' data: https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://*.doubleclick.net https://challenges.cloudflare.com https://www.facebook.com https://connect.facebook.net", mediaOrigin].filter(Boolean).join(" "),
   ["media-src 'self'", mediaOrigin].filter(Boolean).join(" "),
   "frame-src https://challenges.cloudflare.com",
   "object-src 'none'",

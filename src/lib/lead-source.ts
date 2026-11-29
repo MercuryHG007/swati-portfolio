@@ -7,6 +7,8 @@ export const LEAD_SOURCE_FIELDS = [
   "utmCampaign",
   "utmTerm",
   "utmContent",
+  "gclid",
+  "fbclid",
   "referrer",
   "landingPage",
 ] as const;

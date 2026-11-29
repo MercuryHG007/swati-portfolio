@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 import { getSitemapEntries } from "@/lib/queries";
-import { absoluteUrl, isIndexableDeployment } from "@/lib/seo";
+import { absoluteUrl, isIndexableDeployment, mediaImageUrl } from "@/lib/seo";
 
 // Rendered per request so newly published works appear without a redeploy.
 export const dynamic = "force-dynamic";
@@ -17,6 +17,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...artworks.map((artwork) => ({
       url: absoluteUrl(`/artwork/${artwork.slug}`),
       lastModified: artwork.updatedAt,
+      // Image URLs let Google Images index each work; the sitemap spec requires absolute URLs.
+      images: (artwork.images ?? [])
+        .map((image) => mediaImageUrl(image.publicId))
+        .filter((url): url is string => Boolean(url)),
     })),
     ...series.map((item) => ({
       url: absoluteUrl(`/portfolio/series/${item.slug}`),

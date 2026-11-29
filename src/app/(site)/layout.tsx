@@ -6,6 +6,7 @@ import { SiteFooter } from "@/components/site-footer";
 import { ScrollToTop } from "@/components/scroll-to-top";
 import { NavigationLockRelease } from "@/components/navigation-lock-release";
 import { SiteAnalytics } from "@/components/analytics/site-analytics";
+import { AdPixels } from "@/components/analytics/ad-pixels";
 import { CookieConsent } from "@/components/analytics/cookie-consent";
 import { SpeedInsights } from '@vercel/speed-insights/next';
 import { getSiteUrl, isIndexableDeployment } from "@/lib/seo";
@@ -19,7 +20,15 @@ export async function generateMetadata(): Promise<Metadata> {
     metadataBase: getSiteUrl(),
     title: copy.title,
     description: copy.description,
-    ...(!isIndexableDeployment() && { robots: { index: false, follow: false } }),
+    ...(isIndexableDeployment()
+      ? {
+          robots: {
+            index: true,
+            follow: true,
+            googleBot: { index: true, follow: true, "max-image-preview": "large" },
+          },
+        }
+      : { robots: { index: false, follow: false } }),
   };
 }
 
@@ -38,6 +47,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <SiteFooter />
         <ScrollToTop />
         <SiteAnalytics />
+        <AdPixels />
         <CookieConsent />
         <SpeedInsights />
       </body>

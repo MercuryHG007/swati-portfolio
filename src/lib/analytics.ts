@@ -1,4 +1,5 @@
 export const GA_MEASUREMENT_ID = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID?.trim() ?? "";
+export const META_PIXEL_ID = process.env.NEXT_PUBLIC_META_PIXEL_ID?.trim() ?? "";
 
 // Crawlers and headless browsers run JavaScript, so built-in bot filtering misses many of them.
 const AUTOMATED_USER_AGENT = /bot\/|bot;|bot\)|crawl|spider|slurp|lighthouse|pagespeed|headless|phantomjs|puppeteer|playwright|selenium|webdriver|gtmetrix|facebookexternalhit/i;
@@ -10,10 +11,13 @@ declare global {
   }
 }
 
+export function isAutomatedBrowser(): boolean {
+  return navigator.webdriver || AUTOMATED_USER_AGENT.test(navigator.userAgent);
+}
+
 export function canTrackAnalytics(): boolean {
   if (typeof window === "undefined" || !GA_MEASUREMENT_ID) return false;
-  if (navigator.webdriver || AUTOMATED_USER_AGENT.test(navigator.userAgent)) return false;
-  return true;
+  return !isAutomatedBrowser();
 }
 
 export function trackEvent(name: string, parameters: Record<string, unknown> = {}): void {

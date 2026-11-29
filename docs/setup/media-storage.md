@@ -35,6 +35,21 @@ custom domain, so it fails with it.
    ]
    ```
 
+   The **Share** button attaches artwork photos to the native share sheet. That needs a read-only CORS policy on the
+   public `swati-media` bucket too. The `"*"` header covers the `Cache-Control` and `Pragma` headers the browser adds to
+   reloads. Without this policy, sharing still works, but sends only the link:
+
+   ```json
+   [
+     {
+       "AllowedOrigins": ["https://www.<your domain>", "http://localhost:3000"],
+       "AllowedMethods": ["GET"],
+       "AllowedHeaders": ["*"],
+       "MaxAgeSeconds": 3600
+     }
+   ]
+   ```
+
 4. **Create an API token** under R2 → Manage API tokens with Object Read & Write, limited to the three buckets above.
    Copy the access key ID and secret. Cloudflare shows the secret only once.
 5. **Set the environment variables** (`.env.local` for development, Vercel for production):
@@ -48,20 +63,18 @@ custom domain, so it fails with it.
    | `R2_BACKUP_BUCKET` | `swati-backups` |
 
 6. **Create the health-check canary** in the media bucket:
-   `node --env-file=.env.local scripts/ensure-media-canary.mjs`. Run it once per bucket. The media probe checks this
-   object every 15 minutes.
+   `node --env-file=.env.prod scripts/ensure-media-canary.mjs`. Run it once for each media bucket, using that
+   environment's env file. The media probe checks this object every 15 minutes.
 
-## How uploads work
+## Uploads
 
-1. The admin uploader asks `/api/admin/upload/sign` for a short-lived upload URL.
-2. The browser sends the file straight to `swati-media-originals`.
-3. `/api/admin/upload/process` reads the original, writes the seven WebP variants to `swati-media`, and returns the
-   public ID the record stores.
-4. An upload that is never saved is removed by `/api/admin/upload/discard`. Deleting an image in admin removes its
-   variants and original.
+The admin uploader sends each original straight to `swati-media-originals`. Then `/api/admin/upload/process` writes the
+seven WebP variants to `swati-media`. The full flow is in [Architecture](../architecture.md#image-pipeline). Deleting an
+image in admin removes its variants and original.
 
 Files must be JPEG, PNG, WebP, AVIF or GIF, up to 15 MB. Variants are never enlarged, so a small original keeps its
-size.
+size. Cropped images use CSS `object-fit: cover`, centred on the picture (or a face point on the About page). Variants
+are never cropped on the server.
 
 ## Troubleshooting
 
@@ -71,3 +84,5 @@ size.
   doesn't match.
 - **Images don't load.** Check `NEXT_PUBLIC_MEDIA_BASE_URL` and that the custom domain shows as Active on the bucket.
   Then open `https://media.<your domain>/swati-portfolio/_health/canary-w160.webp`.
+- **Share sends only the link, without the photo.** The public `swati-media` bucket is missing the read-only CORS policy
+  from step 3. The browser console shows the CORS error.

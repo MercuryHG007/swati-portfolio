@@ -40,7 +40,7 @@ export default async function PortfolioPage({ searchParams }: PortfolioPageProps
 
   return (
     <main className="flex flex-1 flex-col gap-8 py-16">
-      <JsonLd data={collectionJsonLd({ name: "Portfolio", description, path: "/portfolio" })} />
+      <JsonLd data={collectionJsonLd({ name: "Portfolio", description, path: "/portfolio", items: firstPage.items.map((item) => ({ name: item.title, path: `/artwork/${item.slug}` })) })} />
 
       <div className="flex w-full flex-col px-6">
         <Breadcrumbs items={[{ label: "Portfolio" }]} />

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { absoluteUrl, artistJsonLd, collectionJsonLd, getSiteUrl } from "./seo";
+import { absoluteUrl, artistJsonLd, collectionJsonLd, creativeWorkSeriesJsonLd, getSiteUrl, pageMetadata } from "./seo";
 
 describe("getSiteUrl", () => {
   afterEach(() => {
@@ -68,5 +68,60 @@ describe("collectionJsonLd", () => {
     expect(json).toMatchObject({ "@type": "CollectionPage", name: "Series", description: "Painting series." });
     expect(String(json.url)).toMatch(/\/series$/);
     expect(json.isPartOf).toEqual({ "@id": expect.stringMatching(/\/#website$/) });
+  });
+
+  it("lists the entries on the page as an ItemList, in order", () => {
+    const json = collectionJsonLd({
+      name: "Series",
+      description: "Painting series.",
+      path: "/series",
+      items: [
+        { name: "Crane", path: "/portfolio/series/crane" },
+        { name: "Lotus", path: "/portfolio/series/lotus" },
+      ],
+    });
+    expect(json.mainEntity).toMatchObject({
+      "@type": "ItemList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Crane" },
+        { "@type": "ListItem", position: 2, name: "Lotus" },
+      ],
+    });
+  });
+});
+
+describe("creativeWorkSeriesJsonLd", () => {
+  it("describes the series and lists its paintings", () => {
+    const json = creativeWorkSeriesJsonLd({
+      title: "Crane",
+      description: "Cranes over water.",
+      slug: "crane",
+      works: [{ title: "Dawn", slug: "dawn" }],
+    });
+    expect(json).toMatchObject({ "@type": "CreativeWorkSeries", name: "Crane", description: "Cranes over water." });
+    expect(String(json.url)).toMatch(/\/portfolio\/series\/crane$/);
+    expect(json.hasPart).toEqual([
+      { "@type": "VisualArtwork", name: "Dawn", url: expect.stringMatching(/\/artwork\/dawn$/) },
+    ]);
+  });
+});
+
+describe("pageMetadata", () => {
+  it("uses the site's default card when a page has no work image", () => {
+    const metadata = pageMetadata({ title: "About", description: "Bio.", path: "/about" });
+    expect(metadata.openGraph?.images).toEqual([
+      { url: expect.stringMatching(/\/og-default\.png$/), alt: "Swati Garg, paintings" },
+    ]);
+    expect(metadata.twitter).toMatchObject({ card: "summary_large_image" });
+  });
+
+  it("uses the work's own image when one is given", () => {
+    const metadata = pageMetadata({
+      title: "Dawn",
+      description: "Bio.",
+      path: "/artwork/dawn",
+      image: { url: "https://media.example.com/dawn.webp", alt: "Dawn" },
+    });
+    expect(metadata.openGraph?.images).toEqual([{ url: "https://media.example.com/dawn.webp", alt: "Dawn" }]);
   });
 });

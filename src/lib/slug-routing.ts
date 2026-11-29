@@ -1,3 +1,4 @@
+import { connectToDatabase } from "@/lib/mongodb";
 import { databaseBreakerOpen, databaseHasNoPublishedArtworks } from "@/lib/resilient-read";
 import { Artwork, Exhibition, Medium, Series, Subject } from "@/models";
 
@@ -61,6 +62,9 @@ export async function resolveSlugRoute(pathname: string): Promise<SlugTarget | n
   const match = matchSlugRoute(pathname);
   if (!match || databaseBreakerOpen()) return null;
   try {
+    // The proxy runs in its own process, which may not have connected yet. Mongoose holds queries on an
+    // unconnected model for 10s before failing, so the connection must be opened before the lookup.
+    await connectToDatabase();
     const target = await match.rule.lookup(match.slug);
     if (target?.kind === "gone" && (await databaseHasNoPublishedArtworks())) return null;
     return target;
