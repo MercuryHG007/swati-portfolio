@@ -1,8 +1,7 @@
 # MongoDB Atlas setup
 
 MongoDB stores artworks, series, exhibitions, the About page, contact messages, and admin logins.
-The app connects through `MONGODB_URI` (`src/lib/mongodb.ts`). Without it, every page that reads
-data fails, so this is the first service to set up.
+The app connects through `MONGODB_URI` (`src/lib/mongodb.ts`). Without it the site can't read live content, so this is the first service to set up.
 
 ## What the code expects
 
@@ -73,7 +72,7 @@ paid plan with static outbound IPs and list only those addresses.
    ```
 
 Use the database name for each environment: `swati_portfolio_prod` for production, and
-`swati_portfolio` for UAT and local (see the [environment table](./README.md)). Changing a name later
+`swati_portfolio` for UAT and local (see [environment variables](./environment-variables.md)). Changing a name later
 points the app at a different database, which is empty unless data already exists there.
 
 ---
@@ -137,7 +136,6 @@ database name. It never shows the connection string or password.
 | Works on `localhost`, fails on Vercel | The variable isn't set in Vercel, or the project wasn't redeployed. Or Network Access doesn't allow Vercel's IPs | Set it in Vercel, redeploy, and confirm Part 3 is `0.0.0.0/0` |
 | `/api/health/db` returns `readyState` 0 or 2 | Not connected yet (0), or connecting or disconnecting (2) | Wait a few seconds and reload. If it stays the same, check the cluster status in Atlas |
 | Artworks or series don't show on the public site | New items default to **Hidden**. The public site only shows **Published** items | Open the item in admin and set **Status** to **Published**. Series also need a published status to get a public page |
-| Local and production data look different | They're separate databases, by design, if their `MONGODB_URI` values differ | Expected. Create admins and content in each environment separately |
 | `bad auth` right after changing the password in Atlas | The old password is still in `.env.local` or Vercel | Update the URI in both places, restart or redeploy |
 
 ## Questions and answers
@@ -155,7 +153,7 @@ UAT content.
 `npm run create-admin` reads `.env.local`, which points at your local database. For production, put the production URI in a separate file and run the script with it:
 
 ```bash
-node --env-file=.env.production.local scripts/create-admin.mjs you@example.com "a-long-random-password"
+node --env-file=.env.prod scripts/create-admin.mjs you@example.com "a-long-random-password"
 ```
 
 `.env*` files are git-ignored, so the file stays out of the repository. Delete it when you're done if you don't need it again.
@@ -170,7 +168,8 @@ Run `create-admin` with the second person's email. Each email is a separate logi
 No. Images live in Cloudflare R2. MongoDB stores their public IDs, along with titles, descriptions, and status.
 
 **Are the database contents backed up?**
-Backup options depend on your Atlas tier. Check the cluster's **Backup** tab to see what it supports. If you can't rely on it, export your content regularly.
+Yes. A nightly job writes an encrypted dump to R2 and copies it off-site. See [Disaster recovery](./disaster-recovery.md).
+Atlas's own backups depend on your tier. Check the cluster's **Backup** tab too.
 
 **Why doesn't my data show on the public site?**
 Check the item's status first. Artworks and series are **Hidden** by default, and the public site shows only **Published** items.

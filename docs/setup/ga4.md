@@ -29,7 +29,7 @@ Events the site sends (check these in GA4 after setup):
 - `page_view`: every page, including client-side navigation.
 - `view_item`: an artwork page is opened.
 - `contact_click`: the Instagram button on the contact page is clicked.
-- `generate_lead`: a contact message is sent successfully. It counts once per enquiry, even if the thank-you page is reloaded.
+- `generate_lead`: a contact message is sent successfully. It counts once per contact message, even if the thank-you page is reloaded.
 - `enquire_click`: an artwork page's enquire button is clicked. The `location` parameter says which one.
 - `share`: a share action is started from an artwork, series or exhibition page. The `method` parameter is `native`, `whatsapp` or `copy`.
 - `social_click`: the Instagram link in the site footer is clicked.
@@ -231,11 +231,7 @@ Redeploy both the production deployment and the UAT deployment after changing th
 6. Repeat on the UAT site, then check the **UAT** property's Realtime report. The production
    Realtime report should not show that visit.
 
-If nothing appears:
-
-- Confirm `NEXT_PUBLIC_GA_MEASUREMENT_ID` is set, then restart the dev server (locally) or redeploy
-  (Vercel). Without it, no tracking code is loaded.
-- Make sure you are not on the `/admin` route. Admin pages never load tracking.
+If nothing appears, see [Common issues](#common-issues) below.
 
 ### AI referrals (ChatGPT, Perplexity, Gemini, Claude)
 
@@ -282,7 +278,7 @@ Errors on `/admin/analytics` are listed in Part 7. These cover the rest.
 | Production admin page shows UAT numbers | The Production `GA4_PROPERTY_ID` is the UAT numeric ID | Set the production numeric ID, then redeploy production |
 | Two `page_view` events per navigation | "Page changes based on browser history events" is still on | Turn it off (Part 1) |
 | Events appear in Realtime but not in the standard reports | Standard reports can lag by 24 to 48 hours | Wait. Realtime is the reliable check during setup |
-| `generate_lead` counts more than real enquiries | Refreshing `/contact?sent=1` fires it again, and so do bot submissions caught by the honeypot (they also redirect to `sent=1`) | Known gap, not yet fixed in the code |
+| `generate_lead` counts more than real contact messages | Refreshing `/contact?sent=1` fires it again, and so do bot submissions caught by the honeypot (they also redirect to `sent=1`) | Known gap, not yet fixed in the code |
 | Admin page says "not connected" after you set the variables | The server wasn't restarted, or Vercel wasn't redeployed | Restart `npm run dev`, or redeploy |
 | Admin page shows zeros or empty tables | New property with no data yet, or no traffic in the last 28 days | Wait, and check Realtime to confirm events arrive |
 | Admin numbers differ from the GA4 interface | GA4's interface uses the date range you select, and the admin page always uses the last 28 days up to today | Compare the same date range |
@@ -290,39 +286,8 @@ Errors on `/admin/analytics` are listed in Part 7. These cover the rest.
 
 ## Questions and answers
 
-**Where is the Measurement ID?**
-Admin → Data streams → click your web stream. The stream details page shows **Measurement ID**, which starts with `G-`.
-
-**"Valid website URL is required" appears when I create the stream. Why?**
-The scheme is already chosen in the dropdown next to the field. type only the host (`www.artistswatigarg.com`) in the text box.
-
-**I can't find "Property access management".**
-It's in Admin, in the **Property** column (the middle column), when the correct property is selected at the top left. It is not in the Google Cloud console, and it is not **Account access management** in the Account column. You need the **Administrator** role on the property to see it. If it's still missing, check which property is selected, then ask the owner to check your role.
-
-**What is the service account email?**
-It's the `client_email` field in the JSON key. You can also copy it from Google Cloud → **IAM & Admin → Service accounts**, in the **Email** column. It looks like `swati-ga4-reader@<project-id>.iam.gserviceaccount.com`. It's not your Gmail address.
-
-**Where do I find `GA4_PRIVATE_KEY`?**
-In the JSON key file you downloaded, copy the `private_key` value. It starts with `-----BEGIN PRIVATE KEY-----`. Put the whole value in `.env.local` in double quotes, on one line (Part 4). Then delete the JSON file.
-
-**Should I turn the `\n` sequences into real line breaks?**
-No. Keep the two-character `\n` sequences on one line. The app handles both forms, but one line is less error-prone in `.env.local` and in the Vercel dashboard.
-
-**Which ID goes in `GA4_PROPERTY_ID`?**
-The numeric **Property ID** from Admin → Property column → **Property details** (for example `123456789`). It is not the `G-` Measurement ID.
-
-**Does the service account need roles in Google Cloud?**
-No. It needs only **Viewer** on the GA4 property (Part 3). The Google Cloud project is used only to enable the API and create the key.
-
 **Can I delete the JSON file?**
 Yes, once the values are in `.env.local` and Vercel. Deleting the local file doesn't revoke the key. To revoke it, delete the key under the service account's **Keys** tab.
-
-**Will my own testing show up in reports?**
-Yes, unless you leave `NEXT_PUBLIC_GA_MEASUREMENT_ID` blank locally. The site has no internal-traffic filter yet (see Notes).
-
-**Why not one property with two web streams?**
-Each stream has its own Measurement ID, but all streams share one property. Every report, and the
-admin page (which reads one property), would mix UAT and production traffic. Separate properties avoid that.
 
 **Do I need a cookie or consent banner?**
 Yes if you have EU or UK visitors. The site shows a banner with Google Consent Mode v2. GA4 sets no cookies and attribution is not captured until the visitor accepts. See the consent note under Notes below.
