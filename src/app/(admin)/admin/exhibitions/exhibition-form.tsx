@@ -27,6 +27,8 @@ export async function ExhibitionForm({
     startDate?: Date | string;
     endDate?: Date | string;
     description: string;
+    editionGroup?: string;
+    editionTitle?: string;
     images: { publicId: string; width: number; height: number; alt: string }[];
     status: string;
     artworks?: unknown[];
@@ -89,6 +91,22 @@ export async function ExhibitionForm({
       <Field label="Description">
         <textarea name="description" defaultValue={exhibition?.description} rows={4} className={inputClass} />
       </Field>
+      <FieldSet label="Résumé grouping (optional)">
+        <div className="grid grid-cols-2 gap-3">
+          <Field
+            label="Edition group"
+            hint="Shows at the same venue with the same group name merge into one line on the LaTeX résumé, with every date listed. Not shown on the site."
+          >
+            <input name="editionGroup" defaultValue={exhibition?.editionGroup} className={inputClass} />
+          </Field>
+          <Field
+            label="Merged title"
+            hint="Title used for the merged line, e.g. “4th–7th International Annual Art Exhibition 2023–2026 by Mahsu Art Society”. Fill it on any one show in the group."
+          >
+            <input name="editionTitle" defaultValue={exhibition?.editionTitle} className={inputClass} />
+          </Field>
+        </div>
+      </FieldSet>
       <FieldSet label="Images">
         <ImageUploader
           name="images"

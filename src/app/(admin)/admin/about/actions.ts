@@ -32,6 +32,7 @@ export async function updateAbout(formData: FormData) {
     location: text("location"),
     resumeUrl: text("resumeUrl"),
     contactEmail: text("contactEmail"),
+    phone: text("phone"),
     "socials.instagram": text("instagram"),
     "socials.facebook": text("facebook"),
     "socials.linkedin": text("linkedin"),

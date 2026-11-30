@@ -25,6 +25,8 @@ const aboutSchema = new Schema(
     footerLogo: { type: mediaImageSchema, default: null },
     resumeUrl: { type: String, default: "" },
     contactEmail: { type: String, default: "" },
+    // Résumé-only. Never shown on the public site: getAbout() in lib/queries.ts excludes it.
+    phone: { type: String, default: "", trim: true },
     socials: {
       instagram: { type: String, default: "" },
       facebook: { type: String, default: "" },
