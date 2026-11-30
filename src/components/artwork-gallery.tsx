@@ -2,8 +2,14 @@
 
 import { useState, type CSSProperties } from "react";
 import { ProtectedImage } from "@/components/media-image";
-import { ArtworkLightbox, type LightboxSlide } from "@/components/artwork-lightbox/artwork-lightbox";
+import dynamic from "next/dynamic";
+import type { LightboxSlide } from "@/components/artwork-lightbox/artwork-lightbox";
 import { r2MediaUrl } from "@/lib/media-storage";
+
+// Loaded on first zoom, so the lightbox code is not part of the initial page load.
+const ArtworkLightbox = dynamic(() =>
+  import("@/components/artwork-lightbox/artwork-lightbox").then((mod) => mod.ArtworkLightbox)
+);
 
 type GalleryImage = { publicId: string; alt?: string; width: number; height: number };
 
@@ -59,9 +65,10 @@ export function ArtworkGallery({ images, title }: { images: GalleryImage[]; titl
               height={image.height}
               sizes="(min-width: 1152px) 656px, (min-width: 1024px) 60vw, calc(100vw - 3rem)"
               className="h-auto w-full rounded-md"
-              // First image is the above-the-fold LCP element on this page; Next 16 recommends
-              // `loading="eager"` here instead of the deprecated `priority` prop.
-              loading={index === 0 ? "eager" : "lazy"}
+              // On phones the first two images stack above the fold, and the larger one can be the LCP element,
+              // so both load eagerly. Next 16 recommends `loading="eager"` over the deprecated `priority` prop.
+              loading={index < 2 ? "eager" : "lazy"}
+              fetchPriority={index < 2 ? "high" : undefined}
             />
           </button>
         ))}
