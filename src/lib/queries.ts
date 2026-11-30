@@ -282,7 +282,8 @@ async function getExhibitionsForArtworkLive(artworkId: unknown) {
 
 async function getAboutLive() {
   await connectToDatabase();
-  return About.findOne().lean();
+  // The phone number is résumé-only, so it never reaches public pages or the content snapshot.
+  return About.findOne().select("-phone").lean();
 }
 
 // Published URLs for sitemap.xml. Only the fields needed for each URL and its lastModified date are selected.

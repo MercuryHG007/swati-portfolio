@@ -36,12 +36,14 @@ function readFields(formData: FormData) {
   const startDate = startDateRaw ? new Date(startDateRaw) : undefined;
   const endDate = endDateRaw ? new Date(endDateRaw) : undefined;
   const description = String(formData.get("description") ?? "").trim();
+  const editionGroup = String(formData.get("editionGroup") ?? "").trim();
+  const editionTitle = String(formData.get("editionTitle") ?? "").trim();
   const status = formData.get("status") === "published" ? "published" : "hidden";
   // undefined when the form didn't send the field: the stored images are then left alone.
   const submittedImages = readImageList(formData, "images");
   const images = submittedImages && withAltFallback(submittedImages, title);
   const artworks = formData.getAll("artworks").map(String).filter(Boolean);
-  return { title, slug, venue, city, country, type, startDate, endDate, description, status, images, artworks };
+  return { title, slug, venue, city, country, type, startDate, endDate, description, editionGroup, editionTitle, status, images, artworks };
 }
 
 export async function createExhibition(formData: FormData) {

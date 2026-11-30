@@ -53,9 +53,10 @@ gtag('consent', 'default', { ad_storage: 'denied', ad_user_data: 'denied', ad_pe
 gtag('js', new Date());
 gtag('config', ${JSON.stringify(GA_MEASUREMENT_ID)}, { allow_google_signals: false, allow_ad_personalization_signals: false });`}
       </Script>
+      {/* The inline init above queues hits in dataLayer, so gtag.js can wait until the browser is idle. */}
       <Script
         src={`https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(GA_MEASUREMENT_ID)}`}
-        strategy="afterInteractive"
+        strategy="lazyOnload"
       />
       <Suspense fallback={null}>
         <RouteTracker />

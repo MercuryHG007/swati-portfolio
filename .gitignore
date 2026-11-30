@@ -51,3 +51,6 @@ next-env.d.ts
 # truth going forward, this is a local-only one-time migration convenience
 scripts/seed-resume-content.mjs
 .github/copilot-memories.jsonl
+
+# generated résumé (contains personal contact details)
+/resume/

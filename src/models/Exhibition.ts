@@ -13,6 +13,9 @@ const exhibitionSchema = new Schema(
     startDate: { type: Date, required: true },
     endDate: { type: Date },
     description: { type: String, default: "" },
+    // Résumé only: shows at the same venue sharing an editionGroup merge into one line, titled editionTitle.
+    editionGroup: { type: String, default: "", trim: true },
+    editionTitle: { type: String, default: "", trim: true },
     images: { type: [mediaImageSchema], default: [] },
     status: { type: String, enum: PUBLICATION_STATUS, default: "hidden" },
     artworks: [{ type: Schema.Types.ObjectId, ref: "Artwork" }],

@@ -3,9 +3,10 @@ import { taglineOf } from "@/lib/site-copy";
 import { updateAbout } from "./actions";
 import { ImageUploader } from "@/components/admin/image-uploader";
 import { CvRowsField, type CvRow } from "@/components/admin/cv-rows-field";
-import { Field, FieldHint, inputClass, buttonClass } from "@/components/admin/ui";
+import { Field, FieldHint, inputClass, buttonClass, secondaryButtonClass } from "@/components/admin/ui";
 import { ToastOnLoad } from "@/components/admin/toast-on-load";
 import { ABOUT_TAGLINE_DEFAULT } from "@/models/About";
+import { LOGO_FOLDER } from "@/lib/media-storage";
 
 type StoredCvEntry = { title?: string; detail?: string; date?: string };
 
@@ -34,7 +35,7 @@ export default async function AdminAboutPage() {
         </Field>
         <Field
           label="Bio"
-          hint="Your biography on the About page. Also included in the structured data that search engines read, and in the Markdown copy of the About page."
+          hint="Your biography on the About page, and the summary under your name on the LaTeX résumé. Also included in the structured data that search engines read, and in the Markdown copy of the About page."
         >
           <textarea name="bio" defaultValue={about.bio} rows={8} className={inputClass} />
         </Field>
@@ -69,7 +70,7 @@ export default async function AdminAboutPage() {
         >
           <ImageUploader
             name="footerLogo"
-            folder="swati-portfolio/about/logo"
+            folder={LOGO_FOLDER}
             initial={about.footerLogo ? [about.footerLogo] : []}
           />
         </Field>
@@ -121,6 +122,12 @@ export default async function AdminAboutPage() {
           <input name="contactEmail" type="email" defaultValue={about.contactEmail} className={inputClass} />
         </Field>
         <Field
+          label="Phone number (résumé only)"
+          hint="Printed in the contact bar of the LaTeX résumé. Never shown on the public site, in search data or in llms.txt."
+        >
+          <input name="phone" type="tel" defaultValue={about.phone} className={inputClass} />
+        </Field>
+        <Field
           label="Instagram profile URL"
           hint="Linked as “Instagram” in the site footer. Also listed in the structured data that search engines read."
         >
@@ -168,6 +175,18 @@ export default async function AdminAboutPage() {
           Save
         </button>
       </form>
+
+      <section className="flex flex-col gap-2 border-t border-border pt-6">
+        <h2 className="text-lg font-semibold text-foreground">LaTeX résumé</h2>
+        <FieldHint>
+          Builds a two-column résumé from the saved About details and published exhibitions, grouped by venue. Save
+          your changes first. Upload the .tex and photo from the zip to Overleaf, or run <code>npm run resume</code>{" "}
+          locally to get a PDF.
+        </FieldHint>
+        <a href="/api/admin/resume/bundle" className={`${secondaryButtonClass} w-fit`} download>
+          Download résumé (LaTeX .zip)
+        </a>
+      </section>
     </main>
   );
 }
