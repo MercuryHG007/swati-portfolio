@@ -9,6 +9,15 @@ export const MEDIA_PUBLIC_ID_PREFIX = `${MEDIA_FOLDER_ROOT}/`;
 export const MEDIA_ALLOWED_TYPES = new Set(["image/jpeg", "image/png", "image/webp", "image/avif", "image/gif"]);
 export const MEDIA_MAX_UPLOAD_BYTES = 15 * 1024 * 1024;
 
+// Logos are flat graphics that stay sharp at a lower WebP quality, so their variants are much smaller.
+export const LOGO_FOLDER = `${MEDIA_FOLDER_ROOT}/about/logo`;
+export const VARIANT_QUALITY = 80;
+export const LOGO_VARIANT_QUALITY = 60;
+
+export function variantQualityFor(publicId: string): number {
+  return publicId.startsWith(`${LOGO_FOLDER}/`) ? LOGO_VARIANT_QUALITY : VARIANT_QUALITY;
+}
+
 export function variantWidth(requested: number): number {
   return MEDIA_VARIANT_WIDTHS.find((width) => width >= requested) ?? MEDIA_VARIANT_WIDTHS[MEDIA_VARIANT_WIDTHS.length - 1];
 }

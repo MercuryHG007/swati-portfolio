@@ -6,6 +6,7 @@ import { CvRowsField, type CvRow } from "@/components/admin/cv-rows-field";
 import { Field, FieldHint, inputClass, buttonClass, secondaryButtonClass } from "@/components/admin/ui";
 import { ToastOnLoad } from "@/components/admin/toast-on-load";
 import { ABOUT_TAGLINE_DEFAULT } from "@/models/About";
+import { LOGO_FOLDER } from "@/lib/media-storage";
 
 type StoredCvEntry = { title?: string; detail?: string; date?: string };
 
@@ -69,7 +70,7 @@ export default async function AdminAboutPage() {
         >
           <ImageUploader
             name="footerLogo"
-            folder="swati-portfolio/about/logo"
+            folder={LOGO_FOLDER}
             initial={about.footerLogo ? [about.footerLogo] : []}
           />
         </Field>

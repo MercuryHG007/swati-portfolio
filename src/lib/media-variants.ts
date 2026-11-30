@@ -1,16 +1,15 @@
 import sharp from "sharp";
-import { MEDIA_VARIANT_WIDTHS, variantKey } from "@/lib/media-storage";
-
-const VARIANT_QUALITY = 80;
+import { MEDIA_VARIANT_WIDTHS, variantKey, variantQualityFor } from "@/lib/media-storage";
 
 // Sizes one original into the pre-made WebP variants. Each size is built from the original (never enlarged), and
 // EXIF rotation is applied first. The dimensions come from the largest variant, so they match the rotated image.
 export async function buildMediaVariants(publicId: string, input: Buffer) {
+  const quality = variantQualityFor(publicId);
   const build = (width: number) =>
     sharp(input)
       .rotate()
       .resize({ width, withoutEnlargement: true })
-      .webp({ quality: VARIANT_QUALITY })
+      .webp({ quality })
       .toBuffer({ resolveWithObject: true });
 
   const widths = [...MEDIA_VARIANT_WIDTHS];
